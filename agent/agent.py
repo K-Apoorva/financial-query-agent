@@ -258,6 +258,8 @@ class NLQueryAgent:
             except BadRequestError as e:
                 if "tool_use_failed" not in str(e) or attempt == 3:
                     raise
+                # The model wants to ask the user something instead. Let it.
+                tool_choice = "auto"
                 time.sleep(1)
 
     def _handle_tool_calls(self, msg) -> bool:

@@ -91,6 +91,7 @@ The sandbox tests check that answers match pandas, and that code which tries to 
 | `data/loader.py` | Loads the dataset and renames its columns |
 | `api.py`, `frontend/` | Web API and page |
 | `ask.py` | One question in, one structured answer out |
+| `evals/` | Questions with known answers, for scoring the agent with [ShipSafe](https://github.com/K-Apoorva/shipsafe) |
 | `docs/` | Design notes from earlier versions; some details have changed since |
 
 ## Credits

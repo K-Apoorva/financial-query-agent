@@ -1,6 +1,7 @@
 """Tests for ask.py and the web API, with a scripted model in place of the real one.
 No API key or Docker needed. Run: python -m pytest test_ask.py
 """
+import io
 import json
 import types
 
@@ -10,7 +11,7 @@ from fastapi.testclient import TestClient
 
 import api
 import tools.sandbox
-from ask import ask
+from ask import ask, serve
 
 NAN = float("nan")
 MCQ = "What threshold defines high?\n\nA) > 10\nB) > 15\nC) Custom"
@@ -93,6 +94,30 @@ def test_docker_off_is_not_the_agents_fault(scripted):
     scripted([RUN, says("Sorry.")], error="Code execution is unavailable", unavailable=True)
     with pytest.raises(RuntimeError, match="unavailable"):
         ask("companies with ROE > 35")
+
+
+def test_serve_answers_each_line_and_survives_failures(scripted):
+    scripted([RUN, says("One firm.")], rows=[{"company": "A", "PB": NAN}])
+    reply = io.StringIO()
+    serve(['"companies with ROE > 35"\n', "not json\n"], reply)
+    good, bad = [json.loads(line) for line in reply.getvalue().splitlines()]
+    assert good["answer"]["companies"] == ["A"] and good["answer"]["rows"][0]["PB"] is None
+    assert "JSONDecodeError" in bad["failed"]
+
+
+def test_vague_first_question_does_not_crash(scripted, monkeypatch):
+    """Groq rejects a question back while tool_choice is "required"."""
+    scripted([says(MCQ)])
+    answer = litellm.completion
+
+    def strict(**request):
+        if request["tool_choice"] == "required":
+            raise litellm.BadRequestError("tool_use_failed", model="m", llm_provider="groq")
+        return answer(**request)
+
+    monkeypatch.setattr(litellm, "completion", strict)
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    assert ask("Show me good companies").status == "clarification"
 
 
 def test_unknown_price_is_none(scripted):

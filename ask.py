@@ -8,6 +8,7 @@ For automated testing, such as with ShipSafe. Charts are still made if the agent
 From another program, run it as a command. It prints only JSON on stdout:
 
     python ask.py "companies with ROE > 35 in 2024"
+    python ask.py --serve      # many questions; see serve() below
 """
 
 import contextlib
@@ -25,6 +26,7 @@ load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 from langgraph.errors import GraphRecursionError
 
 from agent.agent import DEFAULT_MODEL, NLQueryAgent
+from utils.clean import without_nan
 from utils.cost import track_cost
 
 _OPTION = re.compile(r"^\W*[A-D]\)", re.MULTILINE)
@@ -93,12 +95,32 @@ def ask(question: str, model: str | None = None) -> Answer:
     )
 
 
-if __name__ == "__main__":
-    from utils.clean import without_nan
+def to_json(answer: Answer) -> dict:
+    return without_nan(asdict(answer))
 
+
+def serve(lines, reply) -> None:
+    """Answer many questions without starting again for each one.
+
+    Each line is a question as a JSON string. Each reply is {"answer": ...}, or
+    {"failed": reason} if the agent could not be tested.
+    """
+    for line in lines:
+        try:
+            # Other code prints progress messages. Keep them out of the JSON.
+            with contextlib.redirect_stdout(sys.stderr):
+                outcome = {"answer": to_json(ask(json.loads(line)))}
+        except Exception as e:
+            outcome = {"failed": f"{type(e).__name__}: {e}"}
+        print(json.dumps(outcome), file=reply, flush=True)
+
+
+if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit('Usage: python ask.py "your question"')
-    # Other code prints progress messages. Keep them out of the JSON.
-    with contextlib.redirect_stdout(sys.stderr):
-        answer = ask(sys.argv[1])
-    print(json.dumps(without_nan(asdict(answer))))
+        sys.exit('Usage: python ask.py "your question"  or  python ask.py --serve')
+    if sys.argv[1] == "--serve":
+        serve(sys.stdin, sys.stdout)
+    else:
+        with contextlib.redirect_stdout(sys.stderr):
+            answer = ask(sys.argv[1])
+        print(json.dumps(to_json(answer)))
