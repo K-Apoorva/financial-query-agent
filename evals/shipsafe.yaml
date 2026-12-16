@@ -1,5 +1,15 @@
 # How ShipSafe tests this agent. See evals/README.md.
 agent: shipsafe_adapter:build
+# What a version of the agent is made of. The model set by MODEL in .env is not included.
+root: ..
+files:
+  - ask.py
+  - agent/*.py
+  - tools/*.py
+  - utils/*.py
+  - data/*.py
+  - sandbox/*
+  - requirements.txt
 cases: cases.yaml
 baseline: baseline.json
 repeats: 3
