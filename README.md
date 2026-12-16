@@ -95,4 +95,4 @@ The sandbox tests check that answers match pandas, and that code which tries to 
 
 ## Credits
 
-Started as a team project by Atharva Kulkarni, Arshal Agarwal and Apoorva Kulkarni. This repository is Apoorva's continuation of it. The commit history shows who wrote what.
+Started as a team project by Atharva Kulkarni, Arshal Agarwal and Apoorva Kulkarni. This repository is Apoorva's continuation of it.
