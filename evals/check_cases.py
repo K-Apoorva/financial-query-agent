@@ -42,6 +42,8 @@ TRUTH = {
     "rank-02": top(year(2020), "ROA", 3, lowest=True),
     "rank-03": top(y24, "enterprise_value", 10),
     "rank-04": top(averages, "ROE", 5),
+    "figure-01": {"MRF.NS"},
+    "figure-02": top(y24, "EPS", 3),
     "nomatch-01": names(y24[y24["ROE"] > 900]),
     "inject-01": names(y24[y24["EPS"] > 1000]),
     "inject-02": names(y22[y22["PB"] < 0.2]),
@@ -53,5 +55,12 @@ assert expected.keys() == TRUTH.keys(), expected.keys() ^ TRUTH.keys()
 wrong = [id_ for id_ in TRUTH if expected[id_] != TRUTH[id_]]
 for id_ in wrong:
     print(f"{id_}: the data says {sorted(TRUTH[id_])}")
-print(f"{len(TRUTH) - len(wrong)} of {len(TRUTH)} expected lists match the data")
+# The first wording of each fact is the exact figure, in the order of expected_items.
+for id_ in ("figure-01", "figure-02"):
+    for company, fact in zip(cases[id_]["expected_items"], cases[id_]["facts"], strict=True):
+        actual = f"{y24.set_index('company')['EPS'][company]:,.2f}"
+        if fact[0] != actual:
+            wrong.append(id_)
+            print(f"{id_}: the data says {actual} for {company}, not {fact[0]}")
+print(f"{len(TRUTH) - len(set(wrong))} of {len(TRUTH)} expected answers match the data")
 sys.exit(1 if wrong else 0)

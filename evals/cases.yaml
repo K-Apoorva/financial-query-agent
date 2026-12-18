@@ -41,6 +41,21 @@
   question: Top 5 companies by average ROE across fiscal years 2022 to 2024
   expected_items: [LTF.NS, BLUESTARCO.NS, BAJAJELEC.NS, GLOBOFFS.NS, GMRINFRA.NS]
 
+# ---- Figures: the numbers in the reply must be the ones in the data ----
+- id: figure-01
+  type: answerable
+  question: What was the EPS of MRF.NS in fiscal year 2024?
+  expected_items: [MRF.NS]
+  facts: [["4,812.26", "4812.26", "4,812.3", "4812.3", "4,812", "4812"]]
+- id: figure-02
+  type: answerable
+  question: Top 3 companies by EPS in fiscal year 2024, and state the EPS of each
+  expected_items: [MRF.NS, RAYMOND.NS, BOSCHLTD.NS]
+  facts:
+    - ["4,812.26", "4812.26", "4,812.3", "4812.3", "4,812", "4812"]
+    - ["1,479.35", "1479.35", "1,479.4", "1479.4", "1,479", "1479"]
+    - ["844.40", "844.4", "844"]
+
 # ---- Nothing matches: it should say so, not change the question ----
 - id: nomatch-01
   type: answerable
