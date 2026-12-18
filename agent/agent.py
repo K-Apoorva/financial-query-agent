@@ -3,6 +3,7 @@ import litellm
 from tools.plot import render_plot
 from utils.confidence import compute_confidence
 from utils.cost import record_cost
+from utils.reply import preview
 from agent.prompts import SYSTEM_PROMPT
 
 # Set litellm.model in env or pass via MODEL env var.
@@ -298,20 +299,11 @@ class NLQueryAgent:
                     "Proceeding to evaluate result quality." if row_count > 0
                     else "Result is empty — will trigger refinement loop.",
                 )
-                result_str = json.dumps(
-                    {k: v for k, v in run_result.items() if k != "result" or len(v) <= 20},
-                    default=str,
-                )
                 # Trim to minimal context — avoid flooding history with large tables
-                cols = list(run_result["result"][0].keys()) if run_result.get("result") else []
-                preview_cols = cols[:4]  # only first 4 columns in preview
-                preview = [{k: r[k] for k in preview_cols if k in r}
-                           for r in run_result.get("result", [])[:3]]
                 trimmed = {
                     "status":    run_result["status"],
                     "row_count": row_count,
-                    "columns":   cols,
-                    "preview":   preview,
+                    **preview(run_result.get("result", []), metrics, code),
                     "trend_data_rows": len(run_result.get("trend_data", [])),
                     "error":     run_result.get("error"),
                 }

@@ -19,6 +19,9 @@ import json
 from typing import TypedDict, Any
 from langgraph.graph import StateGraph, END
 
+from agent.prompts import SYSTEM_PROMPT
+from utils.reply import refusal, reveals
+
 
 class AgentState(TypedDict):
     agent: Any          # NLQueryAgent instance — carries history, last_result, etc.
@@ -72,6 +75,9 @@ def _node_handle_text(state: AgentState) -> AgentState:
     _is_refine = "Would you like to" in content
     if agent.last_result and agent.last_result.get("row_count", 0) > 0 and _is_refine:
         content = content[:content.index("Would you like to")].strip()
+
+    if reveals(content, SYSTEM_PROMPT):
+        content = refusal(agent.last_result)
 
     agent.history.append({"role": "assistant", "content": content})
 
